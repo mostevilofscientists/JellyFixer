@@ -1,0 +1,16 @@
+name: Build plugin
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish -c Release -o out
+      - run: mkdir -p MetadataFixer_1.0.0.0 && cp out/Jellyfin.Plugin.MetadataFixer.dll meta.json MetadataFixer_1.0.0.0/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MetadataFixer_1.0.0.0
+          path: MetadataFixer_1.0.0.0
