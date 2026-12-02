@@ -9,12 +9,12 @@
     "imageUrl": "",
     "versions": [
       {
-        "version": "1.0.5.0",
+        "version": "1.0.6.0",
         "targetAbi": "12.2.0.0",
-        "changelog": "Release 1.0.5.0",
-        "sourceUrl": "https://github.com/mostevilofscientists/JellyFixer/releases/download/v1.0.5.0/MetadataFixer_1.0.5.0.zip",
-        "checksum": "04440b03c3c3a1fb0cd583d0261d7e2f",
-        "timestamp": "2026-12-02T03:21:59Z"
+        "changelog": "Release 1.0.6.0",
+        "sourceUrl": "https://github.com/mostevilofscientists/JellyFixer/releases/download/v1.0.6.0/MetadataFixer_1.0.6.0.zip",
+        "checksum": "4e0aa82b89618621f9ac22b71c228017",
+        "timestamp": "2026-12-02T03:29:34Z"
       }
     ]
   }
