@@ -1,0 +1,43 @@
+name: Build plugin
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish -c Release -o out
+      - name: Package
+        run: |
+          VERSION=$(jq -r .version meta.json)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          mkdir -p pkg && cp out/Jellyfin.Plugin.MetadataFixer.dll meta.json pkg/
+          (cd pkg && zip "../MetadataFixer_$VERSION.zip" *)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MetadataFixer_${{ env.VERSION }}
+          path: pkg
+      # Publishes the zip as a release and writes manifest.json, the URL Jellyfin's Repositories setting reads.
+      # shortcut: rebuilding the same version replaces the zip, so bump "version" in meta.json for each real update.
+      - name: Publish release and manifest
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ZIP="MetadataFixer_$VERSION.zip"
+          TAG="v$VERSION"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Metadata Fixer $VERSION" --notes "Jellyfin plugin build $VERSION"
+          gh release upload "$TAG" "$ZIP" --clobber
+          jq --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ZIP" \
+             --arg sum "$(md5sum "$ZIP" | cut -d' ' -f1)" \
+             --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+             '[{guid, name, description, overview, owner, category, imageUrl: "", versions: [{version, targetAbi, changelog: "Release \(.version)", sourceUrl: $url, checksum: $sum, timestamp: $ts}]}]' \
+             meta.json > manifest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git diff --cached --quiet || { git commit -m "Update manifest for $VERSION" && git push; }
