@@ -69,6 +69,13 @@ public static partial class Fixer
             changed = true;
         }
 
+        // Released music gets its original release date (looked up by ReleaseDates), not a reissue's or a tag's.
+        var albumId = item is MusicAlbum ? item.Id : (item as Audio)?.AlbumEntity?.Id;
+        if (!unreleased && albumId is Guid id && ReleaseDates.TryGet(id, out var original) && ReleaseDates.Apply(item, original, notes))
+        {
+            changed = true;
+        }
+
         if (changed)
         {
             ChangeLog.Record(item.Name, item.Path, notes);
