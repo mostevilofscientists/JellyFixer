@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>JellyFixer changes</title>
+</head>
+<body>
+  <div id="JellyFixerChangesPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button">
+    <div data-role="content">
+      <div class="content-primary">
+        <h2 class="sectionTitle">JellyFixer changes</h2>
+        <p>Every change JellyFixer has made, newest first (the last 5000 are kept).</p>
+        <div class="inputContainer">
+          <input is="emby-input" type="search" id="jfFilter" label="Filter by item or change" />
+        </div>
+        <p id="jfCount"></p>
+        <table style="width:100%;border-collapse:collapse;text-align:left;">
+          <thead>
+            <tr>
+              <th style="padding:.4em;">When</th>
+              <th style="padding:.4em;">Item</th>
+              <th style="padding:.4em;">Change</th>
+            </tr>
+          </thead>
+          <tbody id="jfRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <script type="text/javascript">
+      (function () {
+        var page = document.querySelector('#JellyFixerChangesPage');
+        var all = [];
+
+        function field(e, name) {
+          // Jellyfin's API may send PascalCase or camelCase names.
+          return e[name] !== undefined ? e[name] : e[name.charAt(0).toLowerCase() + name.slice(1)];
+        }
+
+        function cell(text, title) {
+          var td = document.createElement('td');
+          td.style.padding = '.4em';
+          td.style.borderTop = '1px solid rgba(128,128,128,.3)';
+          td.textContent = text; // textContent, never innerHTML: names come from file tags
+          if (title) { td.title = title; }
+          return td;
+        }
+
+        function render() {
+          var q = page.querySelector('#jfFilter').value.toLowerCase();
+          var rows = page.querySelector('#jfRows');
+          var shown = all.filter(function (e) {
+            return !q || (field(e, 'Item') + ' ' + field(e, 'Change')).toLowerCase().indexOf(q) >= 0;
+          }).slice(0, 1000);
+          rows.innerHTML = '';
+          shown.forEach(function (e) {
+            var tr = document.createElement('tr');
+            tr.appendChild(cell(new Date(field(e, 'Time')).toLocaleString()));
+            tr.appendChild(cell(field(e, 'Item'), field(e, 'Path') || ''));
+            tr.appendChild(cell(field(e, 'Change')));
+            rows.appendChild(tr);
+          });
+          page.querySelector('#jfCount').textContent = all.length === 0
+            ? 'No changes yet. They appear after the next library scan.'
+            : 'Showing ' + shown.length + ' of ' + all.length + ' changes.';
+        }
+
+        page.addEventListener('pageshow', function () {
+          Dashboard.showLoadingMsg();
+          ApiClient.getJSON(ApiClient.getUrl('JellyFixer/Changes')).then(function (list) {
+            all = list || [];
+            render();
+          }, function () {
+            page.querySelector('#jfCount').textContent = 'Could not load the changes.';
+          }).finally(function () { Dashboard.hideLoadingMsg(); });
+        });
+
+        page.querySelector('#jfFilter').addEventListener('input', render);
+      })();
+    </script>
+  </div>
+</body>
+</html>
