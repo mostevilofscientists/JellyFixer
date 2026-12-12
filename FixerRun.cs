@@ -23,6 +23,14 @@ public static partial class Fixer
     public static async Task FixAllAsync(IReadOnlyList<BaseItem> items, ILibraryManager libraryManager, IProviderManager providerManager, IMediaEncoder mediaEncoder, ILogger logger, IProgress<double>? progress, CancellationToken cancellationToken)
     {
         var seenArtists = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var unreleasedFolder = (Plugin.Instance?.Configuration ?? new PluginConfiguration()).UnreleasedFolderName;
+
+        // Look up original release dates first, so tracks fixed before their album still get the date.
+        foreach (var album in items.OfType<MusicAlbum>().Where(a => !IsInUnreleasedFolder(a.Path, unreleasedFolder)))
+        {
+            await ReleaseDates.LookupAsync(album, logger, cancellationToken).ConfigureAwait(false);
+        }
+
         for (var i = 0; i < items.Count; i++)
         {
             cancellationToken.ThrowIfCancellationRequested();
