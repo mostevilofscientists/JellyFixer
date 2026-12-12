@@ -2,19 +2,19 @@
   {
     "guid": "6f3b2c9e-4a1d-4e8b-9c7a-2d5e8f1a0b37",
     "name": "JellyFixer",
-    "description": "Splits artists joined by ; & , / feat. x and similar into separate artists, removes bogus years (1, 1901), clears all years and dates in \"Unreleased\" folders, uses cover images for unreleased albums, creates pages for new artists, and frees storage by clearing old transcodes, temp files and unused cache. Runs on every library scan.",
+    "description": "Splits artists joined by ; & , / feat. x and similar into separate artists, removes bogus years (1, 1901), clears all years and dates in \"Unreleased\" folders, uses cover images for unreleased albums, creates pages for new artists, and frees storage by clearing old transcodes, temp files, unused cache and chapter images. Runs on every library scan.",
     "overview": "Music metadata cleanup for Jellyfin: artists, years, unreleased covers, storage cleanup.",
     "owner": "Evil Scientist",
     "category": "Metadata",
     "imageUrl": "https://raw.githubusercontent.com/mostevilofscientists/JellyFixer/main/jellyfixer.jpg",
     "versions": [
       {
-        "version": "1.0.12.0",
+        "version": "1.0.13.0",
         "targetAbi": "12.2.0.0",
-        "changelog": "Release 1.0.12.0",
-        "sourceUrl": "https://github.com/mostevilofscientists/JellyFixer/releases/download/v1.0.12.0/MetadataFixer_1.0.12.0.zip",
-        "checksum": "65f70283aadfb0826db32d2e88a9d918",
-        "timestamp": "2026-12-12T01:34:12Z"
+        "changelog": "Release 1.0.13.0",
+        "sourceUrl": "https://github.com/mostevilofscientists/JellyFixer/releases/download/v1.0.13.0/MetadataFixer_1.0.13.0.zip",
+        "checksum": "13e8dc65696031f39148d777e7d7bb10",
+        "timestamp": "2026-12-12T01:41:52Z"
       }
     ]
   }
