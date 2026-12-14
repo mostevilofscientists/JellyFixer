@@ -15,6 +15,7 @@ namespace Jellyfin.Plugin.MetadataFixer;
 public static partial class Fixer
 {
     private const string UnlockMarker = "MetadataFixerUnlocked";
+    private static readonly PluginConfiguration Defaults = new();
 
     public static bool Fix(BaseItem item)
     {
@@ -25,7 +26,10 @@ public static partial class Fixer
         }
 
         var config = Plugin.Instance?.Configuration ?? new PluginConfiguration();
-        var separators = config.ArtistSeparators.Concat(config.ArtistDelimiters.Select(c => c.ToString())).ToArray();
+        // Config files saved by older versions keep their old lists, so the built-in separators (like ",") and
+        // exceptions (like "Tyler, The Creator") always apply on top of whatever is saved.
+        var separators = config.ArtistSeparators.Concat(Defaults.ArtistSeparators).Concat(config.ArtistDelimiters.Select(c => c.ToString())).ToArray();
+        var exceptions = config.ArtistSplitExceptions.Concat(Defaults.ArtistSplitExceptions).ToArray();
         var changed = false;
         var notes = new List<string>();
 
@@ -40,14 +44,14 @@ public static partial class Fixer
             changed = true;
         }
 
-        if (item is IHasArtist hasArtist && TrySplit(hasArtist.Artists, separators, config.ArtistSplitExceptions, out var artists))
+        if (item is IHasArtist hasArtist && TrySplit(hasArtist.Artists, separators, exceptions, out var artists))
         {
             notes.Add($"Artists: {string.Join("; ", hasArtist.Artists)} → {string.Join("; ", artists)}");
             hasArtist.Artists = artists;
             changed = true;
         }
 
-        if (item is IHasAlbumArtist hasAlbumArtist && TrySplit(hasAlbumArtist.AlbumArtists, separators, config.ArtistSplitExceptions, out var albumArtists))
+        if (item is IHasAlbumArtist hasAlbumArtist && TrySplit(hasAlbumArtist.AlbumArtists, separators, exceptions, out var albumArtists))
         {
             notes.Add($"Album artists: {string.Join("; ", hasAlbumArtist.AlbumArtists)} → {string.Join("; ", albumArtists)}");
             hasAlbumArtist.AlbumArtists = albumArtists;
