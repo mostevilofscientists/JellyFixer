@@ -45,6 +45,12 @@ public class PluginConfiguration : BasePluginConfiguration
     /// Everything else is "released" and uses the normal providers. Empty = off.
     /// </summary>
     public string UnreleasedFolderName { get; set; } = "Unreleased";
+
+    /// <summary>True once the one-time black-screen transcoding defaults were applied; later manual changes are kept.</summary>
+    public bool PlaybackSettingsApplied { get; set; }
+
+    /// <summary>Transcode logs older than this were already checked for GPU failures.</summary>
+    public DateTime LastTranscodeLogCheck { get; set; } = DateTime.MinValue;
 }
 
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
