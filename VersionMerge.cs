@@ -94,7 +94,7 @@ public class VersionMergeTask : ILibraryPostScanTask
         var alternates = primary.LinkedAlternateVersions.ToList();
         foreach (var movie in movies.Where(m => !m.Id.Equals(primary.Id)))
         {
-            movie.SetPrimaryVersionId(primary.Id.ToString("N"));
+            movie.SetPrimaryVersionId(primary.Id);
             await movie.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, cancellationToken).ConfigureAwait(false);
 
             if (!alternates.Any(a => a.ItemId == movie.Id))
