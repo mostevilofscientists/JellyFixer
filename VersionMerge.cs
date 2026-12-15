@@ -71,7 +71,7 @@ public class VersionMergeTask : ILibraryPostScanTask
     internal static bool NeedsMerge(IReadOnlyList<Video> movies)
     {
         // More than one movie still shown on its own (already merged ones point at their primary).
-        if (movies.Count(m => string.IsNullOrEmpty(m.PrimaryVersionId)) < 2)
+        if (movies.Count(m => (m.PrimaryVersionId ?? Guid.Empty) == Guid.Empty) < 2)
         {
             return false;
         }
@@ -86,7 +86,7 @@ public class VersionMergeTask : ILibraryPostScanTask
     private async Task MergeAsync(List<Video> movies, CancellationToken cancellationToken)
     {
         // The full-length, highest-resolution file becomes the main entry; short clips and lower qualities go in the dropdown.
-        var primary = movies.FirstOrDefault(m => string.IsNullOrEmpty(m.PrimaryVersionId) && m.LinkedAlternateVersions.Length > 0)
+        var primary = movies.FirstOrDefault(m => (m.PrimaryVersionId ?? Guid.Empty) == Guid.Empty && m.LinkedAlternateVersions.Length > 0)
             ?? movies.OrderByDescending(m => m.RunTimeTicks ?? 0)
                 .ThenByDescending(m => m.GetDefaultVideoStream()?.Width ?? 0)
                 .First();
@@ -97,9 +97,9 @@ public class VersionMergeTask : ILibraryPostScanTask
             movie.SetPrimaryVersionId(primary.Id.ToString("N"));
             await movie.UpdateToRepositoryAsync(ItemUpdateType.MetadataEdit, cancellationToken).ConfigureAwait(false);
 
-            if (!alternates.Any(a => string.Equals(a.Path, movie.Path, StringComparison.OrdinalIgnoreCase)))
+            if (!alternates.Any(a => a.ItemId == movie.Id))
             {
-                alternates.Add(new LinkedChild { Path = movie.Path, ItemId = movie.Id });
+                alternates.Add(new LinkedChild { ItemId = movie.Id });
             }
         }
 
