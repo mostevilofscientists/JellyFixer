@@ -88,7 +88,7 @@ public static partial class Fixer
         return changed;
     }
 
-    private static bool IsInUnreleasedFolder(string? path, string folderName)
+    internal static bool IsInUnreleasedFolder(string? path, string folderName)
     {
         if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(folderName))
         {

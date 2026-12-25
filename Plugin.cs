@@ -41,7 +41,7 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>
     /// Music inside a folder with this name (anywhere in its path) is "unreleased":
-    /// Jellyfin reads only the audio files' own tags and never asks online providers.
+    /// Jellyfin reads the audio files' own tags first and only asks online providers when the files have none.
     /// Everything else is "released" and uses the normal providers. Empty = off.
     /// </summary>
     public string UnreleasedFolderName { get; set; } = "Unreleased";

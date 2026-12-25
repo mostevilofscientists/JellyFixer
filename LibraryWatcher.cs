@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data.Events;
 using MediaBrowser.Controller;
+using MediaBrowser.Controller.BaseItemManager;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Entities.Audio;
 using MediaBrowser.Controller.Library;
@@ -16,11 +17,15 @@ using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.MetadataFixer;
 
-/// <summary>Registers the watcher with Jellyfin at startup.</summary>
+/// <summary>Registers the watcher and the unreleased-music online check with Jellyfin at startup.</summary>
 public class ServiceRegistrator : IPluginServiceRegistrator
 {
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
-        => serviceCollection.AddHostedService<LibraryWatcher>();
+    {
+        serviceCollection.AddHostedService<LibraryWatcher>();
+        // Plugins register after Jellyfin's own services, so this replaces the built-in one.
+        serviceCollection.AddSingleton<IBaseItemManager, UnreleasedOnlineGate>();
+    }
 }
 
 /// <summary>

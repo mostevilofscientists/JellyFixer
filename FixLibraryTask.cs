@@ -35,7 +35,7 @@ public class FixLibraryTask : IScheduledTask, ILibraryPostScanTask
 
     public string Key => "MetadataFixerFixLibrary";
 
-    public string Description => "Splits ';' artists, removes year 1 / 1901, and locks music in 'Unreleased' folders to file tags only. Run a library scan afterwards so the new artists appear.";
+    public string Description => "Splits ';' artists, removes year 1 / 1901, and clears years in 'Unreleased' folders. Run a library scan afterwards so the new artists appear.";
 
     public string Category => "Metadata Fixer";
 
